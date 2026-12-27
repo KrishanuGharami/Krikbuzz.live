@@ -2,7 +2,7 @@
 
 ## Verified Live Application URL
 
-- **Live URL:** `https://krikbuzz-live-xfmx.onrender.com/`
+- **Live URL:** https://krikbuzz-live-xfmx.onrender.com/
 - **GitHub Repository URL:** `https://github.com/KrishanuGharami/Krikbuzz.live`
 - **Database / Hosting Availability Window:** Must be configured on your hosting & PostgreSQL provider through **January 31, 2027** before final submission.
 
