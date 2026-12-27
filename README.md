@@ -1,3 +1,5 @@
+- **Live URL:** `https://krikbuzz-live-xfmx.onrender.com/`
+
 # Krikbuzz Live — AI-Powered Cricket Match Centre
 
 **Krikbuzz Live** is a full-stack, mobile-first real-time cricket match centre built for **AccioJob India AI Open Round 2 (Full Stack Developer | Build)**. It streams a clearly labelled **simulated T5 cricket match** (`demo`) over native WebSockets with ordered replay recovery, PostgreSQL persistence, authenticated next-over predictions, moderated real-time fan chat, async AI ball commentary, and grounded **Ask the Match** Q&A.
@@ -12,11 +14,11 @@
 
 - **Live Scoreboard & Scorecard**: Real-time runs, wickets, overs (`completed.balls`), current run rate, required run rate, chase target tracker, crease batter/bowler stats, full batting & bowling tables, and recent deliveries strip.
 - **Native WebSocket Hub & Replay Recovery**: Built with `ws` (no Socket.IO). Match-scoped rooms, ping/pong heartbeat, ordered missed-ball replay from PostgreSQL, live event buffering during replay (zero duplicates / race conditions), exponential backoff reconnect, and sequence gap detection via REST catch-up.
-- **Always-Live Cricket Simulator**: Single server-side simulator persisting every delivery to PostgreSQL *before* broadcasting. Tracks legal balls, wides, no-balls, strike rotation, over completion, innings breaks, chase targets, and endless match cycles with a globally increasing sequence number (`seq`) that never resets across cycles or restarts.
+- **Always-Live Cricket Simulator**: Single server-side simulator persisting every delivery to PostgreSQL _before_ broadcasting. Tracks legal balls, wides, no-balls, strike rotation, over completion, innings breaks, chase targets, and endless match cycles with a globally increasing sequence number (`seq`) that never resets across cycles or restarts.
 - **Authentication & Authorization**: `bcryptjs` password hashing, JWT bearer tokens, public signup locked to the `fan` role, environment-provisioned `admin` and optional restricted `demo fan` accounts, duplicate email protection (`409`), and server-enforced admin-only simulator controls (`401`/`403`).
 - **Next-Over Predictions & Leaderboard**: Authenticated fans predict run buckets (`0-5`, `6-10`, `11+`) before an over begins. Enforced with database uniqueness constraints, atomic server-side locking on the very first delivery of the target over (including wides/no-balls), exact-once settlement (`10` exact / `3` adjacent / `0` otherwise), partial-over handling, and live leaderboard broadcasts.
 - **Moderated Real-Time Fan Chat**: Persistent match chat rendered as plain text (XSS-safe), rolling `5 messages / 10s` per-user rate limit (`429`), local abuse filter + AI contextual moderation (`422` for abusive content), and safe `503` failure handling when moderation is unavailable.
-- **AI Commentary & Grounded Ask the Match**: Configurable **Gemini** or **Groq** LLM via environment variables. Ball commentary runs asynchronously *after* broadcasting the delivery with bounded concurrency, timeouts, retry, and explicitly labelled deterministic fallback commentary. **Ask the Match** computes all stats programmatically from PostgreSQL, rejects prompt injection & unsupported questions, and validates numeric grounding.
+- **AI Commentary & Grounded Ask the Match**: Configurable **Gemini** or **Groq** LLM via environment variables. Ball commentary runs asynchronously _after_ broadcasting the delivery with bounded concurrency, timeouts, retry, and explicitly labelled deterministic fallback commentary. **Ask the Match** computes all stats programmatically from PostgreSQL, rejects prompt injection & unsupported questions, and validates numeric grounding.
 - **Innings Summaries (G2)**: Automatically generates and persists 3 factual highlights whenever an innings completes.
 - **Installable PWA & Bonus UX**: Web app manifest + service worker that caches public scorecard data (never auth responses) for offline last-known scores, optional browser speech recognition voice input for Ask the Match, and toast notifications on wickets.
 
@@ -24,16 +26,16 @@
 
 ## Technology Stack
 
-| Layer | Technology |
-| --- | --- |
-| Frontend | React 18, Vite 6, Tailwind CSS v4, Lucide Icons |
-| Backend | Node.js (ESM), Express 4 |
-| Database | PostgreSQL via `pg` (compatible with Neon, Supabase, Render, Railway, local Postgres) |
-| Real-time | Native WebSockets (`ws`) |
-| Auth | `jsonwebtoken` (JWT) + `bcryptjs` |
-| AI | Gemini (`gemini-3.5-flash-lite`) or Groq (`llama-3.1-8b-instant`) via env vars |
-| Testing | Node.js built-in test runner (`node:test`) + embedded PGlite WASM Postgres test adapter + 50-client WS load test |
-| Deployment | Single long-running Node.js service serving API, WebSockets, and built React SPA on the same origin |
+| Layer      | Technology                                                                                                       |
+| ---------- | ---------------------------------------------------------------------------------------------------------------- |
+| Frontend   | React 18, Vite 6, Tailwind CSS v4, Lucide Icons                                                                  |
+| Backend    | Node.js (ESM), Express 4                                                                                         |
+| Database   | PostgreSQL via `pg` (compatible with Neon, Supabase, Render, Railway, local Postgres)                            |
+| Real-time  | Native WebSockets (`ws`)                                                                                         |
+| Auth       | `jsonwebtoken` (JWT) + `bcryptjs`                                                                                |
+| AI         | Gemini (`gemini-3.5-flash-lite`) or Groq (`llama-3.1-8b-instant`) via env vars                                   |
+| Testing    | Node.js built-in test runner (`node:test`) + embedded PGlite WASM Postgres test adapter + 50-client WS load test |
+| Deployment | Single long-running Node.js service serving API, WebSockets, and built React SPA on the same origin              |
 
 ---
 
@@ -72,6 +74,7 @@ The backend loads `.env.local` first, then `.env` as a fallback; variables alrea
 The browser must never receive `DATABASE_URL`, `JWT_SECRET`, admin passwords, or Gemini/Groq keys. Do not add these values to any `VITE_*` variable.
 
 For development with Vite HMR:
+
 ```bash
 npm run dev:server   # Terminal 1: API + WS + simulator on http://localhost:3000
 npm run dev          # Terminal 2: React UI on http://localhost:5173 (proxies /api & /ws)
@@ -81,31 +84,31 @@ npm run dev          # Terminal 2: React UI on http://localhost:5173 (proxies /a
 
 ## Environment Variables (`.env.example`)
 
-| Variable | Required | Default | Description |
-| --- | --- | --- | --- |
-| `PORT` | No | `3000` | Server port (bound to `0.0.0.0`) |
-| `NODE_ENV` | No | `development` | `production` or `development` |
-| `DATABASE_URL` | **Yes** | — | PostgreSQL connection string (Neon / Supabase / local) |
-| `DATABASE_SSL` | No | `auto` | `auto`, `true`, or `false` |
-| `JWT_SECRET` | **Yes (prod)** | ephemeral in dev | Secret key for signing JWTs (min **32 chars** in production) |
-| `JWT_EXPIRES_IN` | No | `7d` | Token TTL |
-| `ADMIN_EMAIL` | Optional | — | Email for server-provisioned `admin` account |
-| `ADMIN_PASSWORD` | Optional | — | Password (min 8 chars) for `admin` account |
-| `ADMIN_NAME` | No | `Match Admin` | Display name for `admin` account |
-| `DEMO_FAN_EMAIL` | Optional | — | Email for restricted evaluator account (always `role: "fan"`) |
-| `DEMO_FAN_PASSWORD` | Optional | — | Password (min 6 chars) for restricted evaluator account |
-| `DEMO_FAN_NAME` | No | `Evaluator Fan` | Display name for restricted evaluator account |
-| `SIMULATOR_ENABLED` | No | `true` | Auto-start the simulated demo match on boot |
-| `SIMULATOR_INTERVAL_MS` | No | `3000` | Interval between deliveries (`500–3000` ms) |
-| `MATCH_OVERS` | No | `5` | Overs per innings for the simulated T5 format |
-| `AI_PROVIDER` | No | `auto` | `auto`, `gemini`, or `groq` |
-| `GEMINI_API_KEY` | Optional | — | Google Gemini API key |
-| `GEMINI_MODEL` | No | `gemini-3.5-flash-lite` | Gemini model name |
-| `GROQ_API_KEY` | Optional | — | Groq API key |
-| `GROQ_MODEL` | No | `llama-3.1-8b-instant` | Groq model name |
-| `AI_TIMEOUT_MS` | No | `6000` | Per-request AI timeout |
-| `AI_MAX_CONCURRENCY` | No | `2` | Bounded concurrency for async AI calls |
-| `ALLOW_LOCAL_MODERATION_FALLBACK` | No | `false` | Explicitly allow local-only chat moderation when no AI key is set (dev/test only) |
+| Variable                          | Required       | Default                 | Description                                                                       |
+| --------------------------------- | -------------- | ----------------------- | --------------------------------------------------------------------------------- |
+| `PORT`                            | No             | `3000`                  | Server port (bound to `0.0.0.0`)                                                  |
+| `NODE_ENV`                        | No             | `development`           | `production` or `development`                                                     |
+| `DATABASE_URL`                    | **Yes**        | —                       | PostgreSQL connection string (Neon / Supabase / local)                            |
+| `DATABASE_SSL`                    | No             | `auto`                  | `auto`, `true`, or `false`                                                        |
+| `JWT_SECRET`                      | **Yes (prod)** | ephemeral in dev        | Secret key for signing JWTs (min **32 chars** in production)                      |
+| `JWT_EXPIRES_IN`                  | No             | `7d`                    | Token TTL                                                                         |
+| `ADMIN_EMAIL`                     | Optional       | —                       | Email for server-provisioned `admin` account                                      |
+| `ADMIN_PASSWORD`                  | Optional       | —                       | Password (min 8 chars) for `admin` account                                        |
+| `ADMIN_NAME`                      | No             | `Match Admin`           | Display name for `admin` account                                                  |
+| `DEMO_FAN_EMAIL`                  | Optional       | —                       | Email for restricted evaluator account (always `role: "fan"`)                     |
+| `DEMO_FAN_PASSWORD`               | Optional       | —                       | Password (min 6 chars) for restricted evaluator account                           |
+| `DEMO_FAN_NAME`                   | No             | `Evaluator Fan`         | Display name for restricted evaluator account                                     |
+| `SIMULATOR_ENABLED`               | No             | `true`                  | Auto-start the simulated demo match on boot                                       |
+| `SIMULATOR_INTERVAL_MS`           | No             | `3000`                  | Interval between deliveries (`500–3000` ms)                                       |
+| `MATCH_OVERS`                     | No             | `5`                     | Overs per innings for the simulated T5 format                                     |
+| `AI_PROVIDER`                     | No             | `auto`                  | `auto`, `gemini`, or `groq`                                                       |
+| `GEMINI_API_KEY`                  | Optional       | —                       | Google Gemini API key                                                             |
+| `GEMINI_MODEL`                    | No             | `gemini-3.5-flash-lite` | Gemini model name                                                                 |
+| `GROQ_API_KEY`                    | Optional       | —                       | Groq API key                                                                      |
+| `GROQ_MODEL`                      | No             | `llama-3.1-8b-instant`  | Groq model name                                                                   |
+| `AI_TIMEOUT_MS`                   | No             | `6000`                  | Per-request AI timeout                                                            |
+| `AI_MAX_CONCURRENCY`              | No             | `2`                     | Bounded concurrency for async AI calls                                            |
+| `ALLOW_LOCAL_MODERATION_FALLBACK` | No             | `false`                 | Explicitly allow local-only chat moderation when no AI key is set (dev/test only) |
 
 ---
 
@@ -149,25 +152,25 @@ No passwords or credentials are hardcoded in the repository or committed to Git 
 
 ## Requirement Status (M1–M7)
 
-| ID | Requirement | Status | Notes |
-| --- | --- | --- | --- |
-| **M1** | Auth & RBAC (bcrypt, JWT, fan/admin, env admin, validation, `400/401/403/409`) | Complete | Verified in automated tests; optional env-provisioned `DEMO_FAN_*` added |
-| **M2** | Always-live `demo` simulator, full cricket rules, monotonic `seq`, DB persistence | Complete | Verified across restarts/cycles & unit tests |
-| **M3** | Native `ws` hub, rooms, ordered replay, live buffering, dedupe, heartbeat, backoff | Complete | Verified with 50-client WS load test (0 missed, 0 dup, max 22 ms) |
-| **M4** | Next-over predictions, DB unique constraint, atomic lock on 1st ball (incl. extras), `10/3/0` scoring, leaderboard | Complete | Verified in integration tests including wide lock test |
-| **M5** | Persistent chat, 5/10s rate limit (`429`), local + AI moderation (`422`), safe `503`, XSS-safe rendering | Complete | Rate limit & `422` verified; live LLM moderation requires `GEMINI_API_KEY`/`GROQ_API_KEY` |
-| **M6** | Configurable Gemini/Groq AI commentary, grounded Ask the Match, guardrails & honest fallbacks | Complete | Deterministic grounding & refusal tests verified; live LLM output requires API key in hosting env |
-| **M7** | Responsive dark navy/lime UI, loading/empty/error states, accessibility, toasts, PWA polish | Complete | Clean production Vite build; live deployed browser check pending deployment |
+| ID     | Requirement                                                                                                        | Status   | Notes                                                                                             |
+| ------ | ------------------------------------------------------------------------------------------------------------------ | -------- | ------------------------------------------------------------------------------------------------- |
+| **M1** | Auth & RBAC (bcrypt, JWT, fan/admin, env admin, validation, `400/401/403/409`)                                     | Complete | Verified in automated tests; optional env-provisioned `DEMO_FAN_*` added                          |
+| **M2** | Always-live `demo` simulator, full cricket rules, monotonic `seq`, DB persistence                                  | Complete | Verified across restarts/cycles & unit tests                                                      |
+| **M3** | Native `ws` hub, rooms, ordered replay, live buffering, dedupe, heartbeat, backoff                                 | Complete | Verified with 50-client WS load test (0 missed, 0 dup, max 22 ms)                                 |
+| **M4** | Next-over predictions, DB unique constraint, atomic lock on 1st ball (incl. extras), `10/3/0` scoring, leaderboard | Complete | Verified in integration tests including wide lock test                                            |
+| **M5** | Persistent chat, 5/10s rate limit (`429`), local + AI moderation (`422`), safe `503`, XSS-safe rendering           | Complete | Rate limit & `422` verified; live LLM moderation requires `GEMINI_API_KEY`/`GROQ_API_KEY`         |
+| **M6** | Configurable Gemini/Groq AI commentary, grounded Ask the Match, guardrails & honest fallbacks                      | Complete | Deterministic grounding & refusal tests verified; live LLM output requires API key in hosting env |
+| **M7** | Responsive dark navy/lime UI, loading/empty/error states, accessibility, toasts, PWA polish                        | Complete | Clean production Vite build; live deployed browser check pending deployment                       |
 
 ### Good-to-Have & Bonus Status
 
-| Feature | Status | Notes |
-| --- | --- | --- |
-| G2 — AI Innings Summary (3 factual highlights) | Complete | Persisted in `innings_summaries`, uses AI when configured else deterministic verified summary |
-| Installable PWA + offline last-known scorecard | Complete | `public/manifest.webmanifest` + `public/sw.js` (never caches auth/chat/predictions/AI) |
-| Voice input for Ask the Match | Complete | Uses browser `SpeechRecognition` / `webkitSpeechRecognition` where supported |
-| Wicket toast notifications | Complete | Triggers on incoming live wicket ball events |
-| Redis Pub/Sub multi-instance scaling | Not implemented | Documented honestly in [ARCHITECTURE.md](ARCHITECTURE.md) |
+| Feature                                        | Status          | Notes                                                                                         |
+| ---------------------------------------------- | --------------- | --------------------------------------------------------------------------------------------- |
+| G2 — AI Innings Summary (3 factual highlights) | Complete        | Persisted in `innings_summaries`, uses AI when configured else deterministic verified summary |
+| Installable PWA + offline last-known scorecard | Complete        | `public/manifest.webmanifest` + `public/sw.js` (never caches auth/chat/predictions/AI)        |
+| Voice input for Ask the Match                  | Complete        | Uses browser `SpeechRecognition` / `webkitSpeechRecognition` where supported                  |
+| Wicket toast notifications                     | Complete        | Triggers on incoming live wicket ball events                                                  |
+| Redis Pub/Sub multi-instance scaling           | Not implemented | Documented honestly in [ARCHITECTURE.md](ARCHITECTURE.md)                                     |
 
 ---
 
@@ -180,6 +183,7 @@ npm run verify:env # Checks secret-prefix safety plus configured PostgreSQL and 
 ```
 
 **Actual results recorded locally on Node.js v26.15.1 (embedded PGlite Postgres engine):**
+
 - `npm test`: **17 / 17 passed**, `0` failed (`5.03s`)
 - `npm run loadtest`:
   - Concurrent clients: `50` | Balls broadcast: `8` | Total expected frames: `400`
@@ -202,11 +206,11 @@ npm run verify:env # Checks secret-prefix safety plus configured PostgreSQL and 
 
 ## Honest AI Usage Log
 
-| Tool | Tasks Assisted | Verification Performed |
-| --- | --- | --- |
+| Tool                                     | Tasks Assisted                                                                                                                                                                                                                                               | Verification Performed                                                                                                                                                                                                                                                                                                                                                                     |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Google Antigravity (AI coding assistant) | Project scaffolding, PostgreSQL schema & backend routes, cricket scoring engine, native `ws` hub & replay buffering, React/Tailwind UI components, test suite & load test, documentation (`README.md`, `ARCHITECTURE.md`, `WALKTHROUGH.md`, `SUBMISSION.md`) | Executed `npm test` (caught and fixed a `ReferenceError` for `oversDisplay` in `server/cricketEngine.js`; re-ran to 17/17 passing), ran `npm run loadtest` (50 clients, 0 missed/duplicates, max 22 ms), ran `npm run build`, ran a production server smoke test verifying `/api/health`, `/api/matches`, `/api/meta`, and SPA serving on `/`, and scanned source files for leaked secrets |
 
-*Note: Before final submission, review every file, update live test results after connecting Neon/Supabase + Gemini/Groq, and record the verified public URL in `SUBMISSION.md`.*
+_Note: Before final submission, review every file, update live test results after connecting Neon/Supabase + Gemini/Groq, and record the verified public URL in `SUBMISSION.md`._
 
 ---
 
