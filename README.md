@@ -1,4 +1,4 @@
-- **Live URL:** `https://krikbuzz-live-xfmx.onrender.com/`
+**Live URL:** https://krikbuzz-live-xfmx.onrender.com/
 
 # Krikbuzz Live — AI-Powered Cricket Match Centre
 
