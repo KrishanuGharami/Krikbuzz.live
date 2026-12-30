@@ -100,6 +100,23 @@ test('GET /api/health returns exact contract {"status":"ok"}', async () => {
   const { status, data } = await reqJson(`${ctx.baseUrl}/api/health`);
   assert.equal(status, 200);
   assert.deepEqual(data, { status: 'ok' });
+
+  const jsonOverride = await reqJson(`${ctx.baseUrl}/api/health?format=json`, {
+    headers: { Accept: 'text/html' },
+  });
+  assert.equal(jsonOverride.status, 200);
+  assert.deepEqual(jsonOverride.data, { status: 'ok' });
+});
+
+test('GET /api/health serves visual HTML status page to browsers', async () => {
+  const res = await fetch(`${ctx.baseUrl}/api/health`, {
+    headers: { Accept: 'text/html,application/xhtml+xml' },
+  });
+  assert.equal(res.status, 200);
+  const contentType = res.headers.get('content-type') || '';
+  assert.match(contentType, /text\/html/);
+  const body = await res.text();
+  assert.match(body, /Krikbuzz Live/);
 });
 
 test('GET /api/health/details returns safe backend status diagnostics', async () => {

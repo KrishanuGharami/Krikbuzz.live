@@ -11,8 +11,9 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
   });
 }
 
-const isStatusPage =
-  typeof window !== 'undefined' && window.location.pathname.replace(/\/+$/, '') === '/status';
+const currentPath =
+  typeof window !== 'undefined' ? window.location.pathname.replace(/\/+$/, '') : '';
+const isStatusPage = currentPath === '/status' || currentPath === '/api/health';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

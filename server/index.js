@@ -44,9 +44,17 @@ export async function createAppServer(customConfig = null, options = {}) {
 
   const requireAuth = createAuthMiddleware(config);
 
-  // Exact mandatory health endpoint (do not alter response shape)
-  app.get('/api/health', (_req, res) => {
-    res.status(200).json({ status: 'ok' });
+  // Health endpoint: serves the visual StatusPage HTML to browsers (Accept: text/html)
+  // and returns {"status":"ok"} JSON to automated health checks, curl, and API clients.
+  app.get('/api/health', (req, res) => {
+    const accept = String(req.headers.accept || '');
+    const forceJson = req.query.format === 'json';
+    const wantsHtml = !forceJson && accept.includes('text/html');
+    const indexPath = path.join(DIST_DIR, 'index.html');
+    if (wantsHtml && fs.existsSync(indexPath)) {
+      return res.sendFile(indexPath);
+    }
+    return res.status(200).json({ status: 'ok' });
   });
 
   // Detailed backend status route (safe runtime diagnostics only — NEVER secrets or keys)

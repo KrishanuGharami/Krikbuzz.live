@@ -346,12 +346,12 @@ export function StatusPage() {
               </div>
               <div className="flex flex-wrap items-center gap-3">
                 <a
-                  href="/api/health"
+                  href="/api/health?format=json"
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center gap-1 text-slate-300 transition hover:text-[#A3E635]"
                 >
-                  /api/health <ExternalLink className="h-3 w-3" />
+                  /api/health (JSON) <ExternalLink className="h-3 w-3" />
                 </a>
                 <a
                   href="/api/health/details"
