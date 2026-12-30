@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import { getConfig } from './config.js';
-import { createPool, closePool, initSchema } from './db.js';
+import { createPool, closePool, initSchema, query } from './db.js';
 import { createAuthMiddleware, provisionAdminUser, provisionDemoFanUser } from './auth.js';
 import { WsHub } from './wsHub.js';
 import { AiService } from './ai.js';
@@ -44,9 +44,49 @@ export async function createAppServer(customConfig = null, options = {}) {
 
   const requireAuth = createAuthMiddleware(config);
 
-  // Exact mandatory health endpoint
+  // Exact mandatory health endpoint (do not alter response shape)
   app.get('/api/health', (_req, res) => {
     res.status(200).json({ status: 'ok' });
+  });
+
+  // Detailed backend status route (safe runtime diagnostics only — NEVER secrets or keys)
+  app.get('/api/health/details', async (_req, res) => {
+    const startedAt = Date.now();
+    let dbStatus = 'ok';
+    let dbLatencyMs = null;
+    try {
+      await query('SELECT 1');
+      dbLatencyMs = Date.now() - startedAt;
+    } catch {
+      dbStatus = 'error';
+    }
+
+    const overallStatus = dbStatus === 'ok' ? 'ok' : 'degraded';
+    return res.status(overallStatus === 'ok' ? 200 : 503).json({
+      status: overallStatus,
+      service: 'krikbuzz-live',
+      uptimeSeconds: Math.floor(process.uptime()),
+      timestamp: new Date().toISOString(),
+      database: {
+        status: dbStatus,
+        latencyMs: dbLatencyMs,
+      },
+      simulator: {
+        enabled: Boolean(config.simulatorEnabled),
+        running: Boolean(simulator.timer) && !simulator.isPaused,
+        paused: Boolean(simulator.isPaused),
+        intervalMs: config.simulatorIntervalMs,
+      },
+      websocket: {
+        connectedClients: wsHub.getConnectionCount(),
+        demoMatchClients: wsHub.getConnectionCount('demo'),
+      },
+      ai: {
+        configured: aiService.isConfigured(),
+        provider: aiService.isConfigured() ? config.aiProvider : 'none',
+        model: aiService.isConfigured() ? aiService.getActiveModelName() : null,
+      },
+    });
   });
 
   // Public runtime info (safe metadata only — NEVER secrets or keys!)

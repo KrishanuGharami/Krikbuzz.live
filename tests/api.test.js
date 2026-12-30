@@ -102,6 +102,21 @@ test('GET /api/health returns exact contract {"status":"ok"}', async () => {
   assert.deepEqual(data, { status: 'ok' });
 });
 
+test('GET /api/health/details returns safe backend status diagnostics', async () => {
+  const { status, data } = await reqJson(`${ctx.baseUrl}/api/health/details`);
+  assert.equal(status, 200);
+  assert.equal(data.status, 'ok');
+  assert.equal(data.service, 'krikbuzz-live');
+  assert.equal(typeof data.uptimeSeconds, 'number');
+  assert.equal(data.database.status, 'ok');
+  assert.equal(typeof data.database.latencyMs, 'number');
+  assert.equal(typeof data.simulator.running, 'boolean');
+  assert.equal(typeof data.websocket.connectedClients, 'number');
+  assert.equal(typeof data.ai.configured, 'boolean');
+  assert.equal(data.jwtSecret, undefined);
+  assert.equal(data.databaseUrl, undefined);
+});
+
 test('signup, duplicate rejection, login, and role escalation prevention', async () => {
   // Public signup trying to pass role=admin must still create 'fan'
   const signup = await reqJson(`${ctx.baseUrl}/api/auth/signup`, {
