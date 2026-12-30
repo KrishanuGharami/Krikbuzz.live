@@ -12,7 +12,7 @@
     "dev:server": "node --watch server/index.js",
     "build": "vite build",
     "start": "node server/index.js",
-    "test": "node --test tests/cricketEngine.test.js tests/api.test.js",
+    "test": "node --test tests/cricketEngine.test.js tests/api.test.js tests/aiRateLimit.test.js",
     "loadtest": "node tests/loadtest.js",
     "verify:env": "node scripts/verify-env.js"
   },

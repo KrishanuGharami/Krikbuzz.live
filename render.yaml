@@ -40,5 +40,19 @@ services:
         sync: false
       - key: GROQ_API_KEY
         sync: false
+      - key: AI_MAX_CONCURRENCY
+        value: "1"
+      - key: AI_MAX_CALLS_PER_MINUTE
+        value: "6"
+      - key: AI_MAX_CALLS_PER_DAY
+        value: "250"
+      - key: AI_COMMENTARY_MIN_INTERVAL_MS
+        value: "30000"
+      - key: AI_COMMENTARY_KEY_MOMENTS_ONLY
+        value: "true"
+      - key: AI_COOLDOWN_MS
+        value: "60000"
+      - key: AI_ASK_CACHE_TTL_MS
+        value: "15000"
       - key: ALLOW_LOCAL_MODERATION_FALLBACK
         value: "false"

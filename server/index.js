@@ -85,6 +85,7 @@ export async function createAppServer(customConfig = null, options = {}) {
         configured: aiService.isConfigured(),
         provider: aiService.isConfigured() ? config.aiProvider : 'none',
         model: aiService.isConfigured() ? aiService.getActiveModelName() : null,
+        rateLimit: aiService.getRateLimitStatus(),
       },
     });
   });

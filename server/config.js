@@ -78,7 +78,29 @@ export function getConfig() {
     groqApiKey: process.env.GROQ_API_KEY || '',
     groqModel: process.env.GROQ_MODEL || 'llama-3.1-8b-instant',
     aiTimeoutMs: Math.max(1500, Number.parseInt(process.env.AI_TIMEOUT_MS || '6000', 10) || 6000),
-    aiMaxConcurrency: Math.max(1, Number.parseInt(process.env.AI_MAX_CONCURRENCY || '2', 10) || 2),
+    aiMaxConcurrency: Math.max(1, Number.parseInt(process.env.AI_MAX_CONCURRENCY || '1', 10) || 1),
+    aiMaxCallsPerMinute: Math.max(
+      1,
+      Number.parseInt(process.env.AI_MAX_CALLS_PER_MINUTE || '6', 10) || 6
+    ),
+    aiMaxCallsPerDay: Math.max(
+      1,
+      Number.parseInt(process.env.AI_MAX_CALLS_PER_DAY || '250', 10) || 250
+    ),
+    aiCommentaryMinIntervalMs: Math.max(
+      0,
+      Number.parseInt(process.env.AI_COMMENTARY_MIN_INTERVAL_MS || '30000', 10) || 30000
+    ),
+    aiCommentaryKeyMomentsOnly:
+      (process.env.AI_COMMENTARY_KEY_MOMENTS_ONLY ?? 'true').toLowerCase() !== 'false',
+    aiCooldownMs: Math.max(
+      1000,
+      Number.parseInt(process.env.AI_COOLDOWN_MS || '60000', 10) || 60000
+    ),
+    aiAskCacheTtlMs: Math.max(
+      0,
+      Number.parseInt(process.env.AI_ASK_CACHE_TTL_MS || '15000', 10) || 15000
+    ),
     allowLocalModerationFallback:
       (process.env.ALLOW_LOCAL_MODERATION_FALLBACK || 'false').toLowerCase() === 'true',
   };

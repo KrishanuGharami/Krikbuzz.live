@@ -113,6 +113,9 @@ test('GET /api/health/details returns safe backend status diagnostics', async ()
   assert.equal(typeof data.simulator.running, 'boolean');
   assert.equal(typeof data.websocket.connectedClients, 'number');
   assert.equal(typeof data.ai.configured, 'boolean');
+  assert.equal(typeof data.ai.rateLimit.maxPerMinute, 'number');
+  assert.equal(typeof data.ai.rateLimit.maxPerDay, 'number');
+  assert.equal(typeof data.ai.rateLimit.cooldownActive, 'boolean');
   assert.equal(data.jwtSecret, undefined);
   assert.equal(data.databaseUrl, undefined);
 });

@@ -414,10 +414,14 @@ export class MatchSimulator {
   }
 
   async generateAndBroadcastCommentary(ballMessage, scoreboardSnapshot) {
-    const aiResult = await this.aiService.generateBallCommentary({
-      ...ballMessage,
-      scoreboardSnapshot,
-    });
+    const connectedClients = this.wsHub?.getConnectionCount(this.matchId) ?? 0;
+    const aiResult = await this.aiService.generateBallCommentary(
+      {
+        ...ballMessage,
+        scoreboardSnapshot,
+      },
+      { connectedClients }
+    );
 
     await query(
       `UPDATE balls
@@ -443,12 +447,14 @@ export class MatchSimulator {
     const topBatters = [...inn.battingCard].sort((a, b) => b.runs - a.runs || a.balls - b.balls);
     const topBowlers = [...inn.bowlingCard].sort((a, b) => b.wickets - a.wickets || a.runsConceded - b.runsConceded);
 
+    const connectedClients = this.wsHub?.getConnectionCount(this.matchId) ?? 0;
     const summary = await this.aiService.generateInningsSummary(
       inn,
       topBatters,
       topBowlers,
       totalSixes,
-      totalFours
+      totalFours,
+      { connectedClients }
     );
 
     await query(
