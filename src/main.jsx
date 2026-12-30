@@ -1,6 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App.jsx';
+import { StatusPage } from './components/StatusPage.jsx';
 import './index.css';
 
 // Register lightweight service worker for installable PWA & offline public scorecard access
@@ -10,8 +11,11 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
   });
 }
 
+const isStatusPage =
+  typeof window !== 'undefined' && window.location.pathname.replace(/\/+$/, '') === '/status';
+
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <App />
+    {isStatusPage ? <StatusPage /> : <App />}
   </React.StrictMode>
 );

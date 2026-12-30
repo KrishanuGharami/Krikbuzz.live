@@ -448,7 +448,10 @@ export default function App() {
 
         {/* Clear Simulated Demo Footer */}
         <footer className="border-t border-slate-800/70 pt-5 text-center text-[11px] text-slate-500">
-          Krikbuzz Live • Simulated T{scoreboard?.oversPerInnings || 5} demo match (not an actual live broadcast) • Over numbering is 1-indexed (Over 1 = legal balls 1–6)
+          Krikbuzz Live • Simulated T{scoreboard?.oversPerInnings || 5} demo match (not an actual live broadcast) • Over numbering is 1-indexed (Over 1 = legal balls 1–6) •{' '}
+          <a href="/status" className="text-slate-400 underline-offset-2 hover:text-[#A3E635] hover:underline">
+            Backend Status
+          </a>
         </footer>
       </main>
 
