@@ -1,6 +1,4 @@
-**Live URL:** https://krikbuzz-live-xfmx.onrender.com/
-
-# Krikbuzz Live — AI-Powered Cricket Match Centre
+# Krikbuzz Live: AI-Powered Cricket Match Centre
 
 **Krikbuzz Live** is a full-stack, mobile-first real-time cricket match centre built for **AccioJob India AI Open Round 2 (Full Stack Developer | Build)**. It streams a clearly labelled **simulated T5 cricket match** (`demo`) over native WebSockets with ordered replay recovery, PostgreSQL persistence, authenticated next-over predictions, moderated real-time fan chat, async AI ball commentary, and grounded **Ask the Match** Q&A.
 
