@@ -217,7 +217,7 @@ _Note: Before final submission, review every file, update live test results afte
 Use a **long-running Node.js host** (Render, Railway, Fly.io) — **not** serverless-only hosting — so the simulator and WebSocket hub stay alive continuously without your laptop running.
 
 1. **Provision PostgreSQL** (Neon or Supabase free tier — verify availability through **January 31, 2027**) and copy the connection string into `DATABASE_URL`.
-2. **Deploy via [`render.yaml`](render.yaml)** (or create a Web Service manually):
+2. **Deploy via [`render.yaml`](render.yaml)** (or you can create a Web Service manually):
    - Build command: `npm install && npm run build`
    - Start command: `npm start`
    - Health check path: `/api/health`
